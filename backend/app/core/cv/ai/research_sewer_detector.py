@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 from dataclasses import asdict, dataclass
 import hashlib
+import os
 from pathlib import Path
 import threading
 
@@ -95,7 +96,6 @@ class SewerOnnxDetector:
 
     @classmethod
     def from_verified_cloud_checkpoint(cls, path, *, cloud_worker=False, **kwargs):
-        import os
         if not cloud_worker or os.name == 'nt':
             raise ValueError('Cloud research worker required; no workstation weight loading')
         path = Path(path)

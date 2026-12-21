@@ -79,7 +79,7 @@ const parseRoute = (pathname: string): Route => {
   return { key: 'dashboard' }
 }
 
-const formatProjectStatus = (summary: ProjectInspectionSummary): UiProjectSummary['status'] => {
+const formatProjectStatus = (summary: Pick<ProjectInspectionSummary, 'failCount' | 'reviewCount' | 'totalJoints'>): UiProjectSummary['status'] => {
   if (summary.failCount > 0) return 'FAIL'
   if (summary.reviewCount > 0) return 'REVIEW'
   if (summary.totalJoints > 0) return 'PASS'
@@ -317,18 +317,16 @@ function App() {
 
   const refreshProjects = useCallback(async () => {
     const listed = await projectService.listProjects()
-    const enriched = await Promise.all(
-      listed.map(async (project) => {
-        const summary = await summaryService.getProjectSummary(project.id)
-        return {
-          ...project,
-          totalManholes: project.manholeCount ?? 0,
-          totalJoints: summary.totalJoints,
-          completedInspections: project.inspectionCount ?? 0,
-          status: formatProjectStatus(summary),
-        }
-      }),
-    )
+    const enriched = listed.map((project) => {
+      const totalJoints = project.inspectionCount ?? 0
+      return {
+        ...project,
+        totalManholes: project.manholeCount ?? 0,
+        totalJoints,
+        completedInspections: totalJoints,
+        status: formatProjectStatus({ ...project, totalJoints }),
+      }
+    })
     setProjects(enriched)
     return enriched
   }, [])
@@ -526,6 +524,7 @@ function App() {
     if (route.key === 'dashboard' || route.key === 'projects') {
       return (
         <DashboardPage
+          health={health}
           projects={projects}
           viewMode={route.key === 'projects' ? 'projects' : 'dashboard'}
           showAllProjects={showAllProjects}

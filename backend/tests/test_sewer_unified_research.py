@@ -74,8 +74,29 @@ def test_export_layout_not_guessed():
     with pytest.raises(ValueError):SewerOnnxDetector(session).predict(decode(payload()))
 
 
+@pytest.fixture
+def simulated_cloud_os(monkeypatch):
+    """Model a Linux worker without changing pathlib or the host OS."""
+    import os
+    from backend.app.core.cv.ai import research_sewer_detector, research_sewer_runtime
+
+    worker = SimpleNamespace(name='posix', getenv=os.getenv)
+    monkeypatch.setattr(research_sewer_detector, 'os', worker)
+    monkeypatch.setattr(research_sewer_runtime, 'os', worker)
+
+
+def test_windows_blocks_model_loading_even_with_worker_flag(tmp_path, monkeypatch):
+    from backend.app.core.cv.ai import research_sewer_detector
+    monkeypatch.setattr(research_sewer_detector, 'os', SimpleNamespace(name='nt'))
+    with pytest.raises(ValueError, match='Cloud research'):
+        SewerOnnxDetector.from_verified_cloud_checkpoint(tmp_path / 'missing', cloud_worker=True)
+
+
 def test_no_workstation_model_loading(tmp_path):
     with pytest.raises(ValueError,match='Cloud research'):SewerOnnxDetector.from_verified_cloud_checkpoint(tmp_path/'missing')
+
+
+def test_worker_rejects_wrong_digest(tmp_path, simulated_cloud_os):
     wrong=tmp_path/'model';wrong.write_bytes(b'not weights')
     with pytest.raises(ValueError,match='SHA-256'):SewerOnnxDetector.from_verified_cloud_checkpoint(wrong,cloud_worker=True)
 
@@ -167,7 +188,7 @@ def test_research_api_default_disabled_and_authenticated(monkeypatch):
     assert client.get('/health').status_code==200
 
 
-def test_cloud_session_initialization_is_checksum_bound(tmp_path, monkeypatch):
+def test_cloud_session_initialization_is_checksum_bound(tmp_path, monkeypatch, simulated_cloud_os):
     import sys
     path=tmp_path/'synthetic.onnx';path.write_bytes(b'SYNTHETIC TEST GRAPH ONLY')
     digest=hashlib.sha256(path.read_bytes()).hexdigest()
@@ -181,7 +202,7 @@ def test_cloud_session_initialization_is_checksum_bound(tmp_path, monkeypatch):
     assert detector.predict(decode(payload()))
 
 
-def test_cloud_runtime_requires_explicit_research_scope(monkeypatch):
+def test_cloud_runtime_requires_explicit_research_scope(monkeypatch, simulated_cloud_os):
     from backend.app.core.cv.ai.research_sewer_runtime import cloud_service
     cloud_service.cache_clear()
     monkeypatch.delenv('JOINTINSPECT_CLOUD_RESEARCH_WORKER',raising=False)

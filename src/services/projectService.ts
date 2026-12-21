@@ -15,22 +15,23 @@ export const projectService = {
     return Promise.all(
       projects.map(async (project) => {
         const manholeCount = await db.manholes.where('projectId').equals(project.id).count()
-        const inspectionCount = await db.inspectionResults.where('projectId').equals(project.id).count()
-        const failCount = await db.inspectionResults
-          .where('projectId')
-          .equals(project.id)
-          .and((result) => result.status === 'FAIL')
-          .count()
-        const reviewCount = await db.inspectionResults
-          .where('projectId')
-          .equals(project.id)
-          .and((result) => result.status === 'REVIEW')
-          .count()
+        // Count each result once without retaining photo evidence in a second array.
+        let inspectionCount = 0
+        let passCount = 0
+        let reviewCount = 0
+        let failCount = 0
+        await db.inspectionResults.where('projectId').equals(project.id).each((result) => {
+          inspectionCount++
+          if (result.status === 'PASS') passCount++
+          if (result.status === 'REVIEW') reviewCount++
+          if (result.status === 'FAIL') failCount++
+        })
 
         return {
           ...project,
           manholeCount,
           inspectionCount,
+          passCount,
           failCount,
           reviewCount,
         }

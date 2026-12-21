@@ -176,7 +176,7 @@ export const AppShell = ({
   }
 
   // Real-time status derivations
-  const isCloudOnline = health ? health.cloudConnected : online
+  const isCloudOnline = health?.cloudConnected ?? false
   const isModelReady = health ? health.modelReady : false
 
   const cloudPillClass = isCloudOnline
@@ -185,13 +185,9 @@ export const AppShell = ({
       ? 'is-cloud-local'
       : 'is-cloud-offline'
 
-  const cloudLabel = isCloudOnline
-    ? health?.latencyMs
-      ? `Cloud API Available (${health.latencyMs}ms)`
-      : 'Cloud API Available'
-    : health?.online
-      ? 'Local Preview Available'
-      : 'Offline'
+  const cloudLabel = isCloudOnline ? 'API online'
+    : !(health?.online ?? online) ? 'Offline'
+    : health?.isChecking ? 'Checking…' : 'API unavailable'
 
   const cloudTooltip = isCloudOnline
     ? `Authoritative cloud API reachable (${health?.latencyMs ?? 0}ms round-trip). Click to recheck.`
@@ -232,6 +228,7 @@ export const AppShell = ({
   return (
     <div className="app-shell">
       {/* Upgraded Industrial Header */}
+      <a href="#workspace" className="skip-projects">Skip navigation</a>
       <header className="topbar">
         <div className="topbar-left">
           <button className="brand" type="button" onClick={onNavigateHome}>
@@ -248,7 +245,7 @@ export const AppShell = ({
             <input
               type="search"
               className="topbar-search-input"
-              placeholder="Search projects, joints, manholes... (Ctrl+K)"
+              aria-label="Search projects" placeholder="Search projects by name, site or ID"
               value={globalSearchQuery}
               onChange={(e) => onGlobalSearchChange?.(e.target.value)}
             />
@@ -262,6 +259,7 @@ export const AppShell = ({
             className={`status-pill ${cloudPillClass} status-pill-clickable`}
             onClick={() => onRefreshHealth?.()}
             title={cloudTooltip}
+            aria-label={`${cloudLabel}. Check connection`}
           >
             <span className={`status-dot-pulse ${health?.isChecking ? 'is-checking' : ''}`} aria-hidden="true" />
             <span className="status-pill-text">{cloudLabel}</span>
@@ -305,7 +303,7 @@ export const AppShell = ({
       {/* Offline Alert Strip */}
       <div className={`offline-banner ${isCloudOnline || (health?.online ?? online) ? 'is-hidden' : ''}`}>
         <CloudIcon />
-        <span>Connection lost. Local project data remains on this device; authoritative cloud processing resumes when connectivity returns.</span>
+        <span>Offline. Your saved projects are on this device. Recheck the connection before cloud processing.</span>
       </div>
 
       {/* Body: Slim Desktop Sidebar + Main Content */}
@@ -381,14 +379,14 @@ export const AppShell = ({
             <div className="sidebar-system-badge">
               <div className="badge-row">
                 <span className={`live-dot ${isCloudOnline ? 'is-live' : ''}`} />
-                <strong>Inspection Engine v1.0</strong>
+                <strong>Inspection workspace</strong>
               </div>
-              <span className="badge-sub">{isCloudOnline ? `Cloud CV reachable (${health?.latencyMs ?? 0}ms)` : 'Local preview only'} • Evidence-gated QA</span>
+              <span className="badge-sub">{isCloudOnline ? `Cloud CV reachable (${health?.latencyMs ?? 0}ms)` : 'API unavailable'} • Evidence-gated QA</span>
             </div>
           </div>
         </aside>
 
-        <main className="content-surface">{children}</main>
+        <main id="workspace" className="content-surface" tabIndex={-1}>{children}</main>
       </div>
 
       {/* Mobile & Tablet Floating Bottom Navigation Bar */}
@@ -574,7 +572,7 @@ export const AppShell = ({
                 </div>
                 <div className="spec-card">
                   <span className="spec-label">Processing Pipeline</span>
-                  <strong>{isCloudOnline ? 'Cloud CV available' : 'Local preview only'}</strong>
+                  <strong>{isCloudOnline ? 'Cloud CV available' : 'API unavailable'}</strong>
                   <span className="spec-note">{isCloudOnline ? `API latency: ${health?.latencyMs ?? 0}ms` : 'Local preview is non-authoritative'}</span>
                 </div>
               </div>

@@ -1,0 +1,133 @@
+/* Field workspace. Keep reports on their dedicated print stylesheet. */
+@media screen {
+  .app-shell {
+    --touch: 44px;
+    --outline: #d6e0ec;
+    --ink-muted: #536680;
+    --shadow-card: 0 3px 10px rgb(10 35 74 / 4%);
+    background: #f2f6fb;
+  }
+
+  .skip-projects {
+    position: fixed;
+    z-index: 110;
+    top: -10rem;
+    left: 1rem;
+    background: white;
+    padding: .8rem;
+  }
+  .skip-projects:focus { top: 1rem; }
+  .app-shell :focus-visible { outline: 3px solid #3372df; outline-offset: 3px; }
+  .app-shell :is(button, input, textarea, select, summary, [tabindex]) {
+    scroll-margin-block: 6rem;
+  }
+  .content-surface, .page-grid, .page-grid > *, .page-grid article,
+  .page-grid :is(.field, .asset-body, .dashboard-project-copy, .inspection-result-body) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .page-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.6rem); }
+  .page-grid :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+  .page-grid :is(.action-row, .export-actions, .dashboard-controls, .inspection-cta-row,
+    .dashboard-panel-head, .progress-legend-row, .page-top-actions, .asset-meta-row),
+  .modal-footer { flex-wrap: wrap; }
+  .app-shell .button { min-height: var(--touch); white-space: normal; }
+  .sidebar-item { min-height: 44px; border-radius: 10px; }
+  .sidebar-item.is-active { background: #e6efff; color: #074db6; box-shadow: inset 3px 0 #0051d5; }
+  .dashboard-hero-row {
+    background:
+      radial-gradient(circle at 86% 110%, transparent 0 78px, #ffffff1a 79px 80px,
+        transparent 81px 114px, #ffffff17 115px 116px, transparent 117px 154px,
+        #ffffff14 155px 156px, transparent 157px),
+      linear-gradient(112deg, #071a36, #123c7c);
+    padding: clamp(1.2rem, 3vw, 2.5rem);
+    border-radius: 18px;
+    color: white;
+  }
+  .dashboard-hero-row .hero-text-block { flex: 1 1 22rem; min-width: 0; }
+  .dashboard-hero-row h1 { color: white; font-size: clamp(1.65rem, 3vw, 2.5rem); line-height: 1.12; }
+  .dashboard-hero-row .hero-lead-text { color: #dae7fc; max-width: 52ch; }
+  .dashboard-hero-row .hero-badge-tag { color: #bfd9ff; background: none; border: 0; padding: 0; }
+  .hero-badge-tag .hero-badge-dot, .dashboard-page .kpi-tag { display: none; }
+  .dashboard-hero-row .cta-new-project { background: white; color: #063b94; border: 0; }
+  .dashboard-hero-row .cta-new-project:hover { background: #eaf2ff; }
+  .dashboard-kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; }
+  .dashboard-kpi-grid .kpi-card { min-height: 0; gap: .4rem; padding: clamp(.75rem, 1.3vw, 1.2rem); }
+  .kpi-card .kpi-label { white-space: normal; font-size: .85rem; text-transform: none; letter-spacing: 0; }
+  .kpi-card .kpi-number { font-size: clamp(1.6rem, 2.8vw, 2.2rem); font-variant-numeric: tabular-nums; }
+  .dashboard-search { min-width: 0; flex: 1 1 14rem; }
+  .dashboard-search input { width: 100%; }
+  .dashboard-table-row { row-gap: .65rem; }
+  .dashboard-table-row > * { min-width: 0; }
+  .dashboard-table-row:focus-within { background: #eff5ff; }
+  .connection-facts { margin: 1rem 0; }
+  .connection-facts > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--outline);
+  }
+  .connection-facts dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .field-briefing { background: white; border: 1px solid var(--outline); border-radius: 14px; }
+  .field-briefing > summary { padding: 1.15rem; cursor: pointer; font-weight: 650; color: #124997; }
+  .page-grid :is(.stitch-form-card, .upload-assets-card, .summary-kpi-card,
+    .inspection-result-body, .upload-drop-card) { padding: clamp(1rem, 2vw, 1.65rem); }
+  .upload-drop-target { border-color: #7599d7; background: #f4f8ff; }
+  .upload-drop-target:focus-within { outline: 3px solid var(--primary); }
+  .modal-dialog { max-height: 90vh; max-height: 90dvh; overflow-y: auto; }
+  .modal-body { max-height: none; }
+}
+
+@media screen and (max-width: 1180px) {
+  .dashboard-table-head { display: none; }
+  .dashboard-table .dashboard-table-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+    background: white;
+    border: 1px solid var(--outline);
+    padding: 1rem;
+    margin-bottom: .75rem;
+    border-radius: 12px;
+  }
+  .dashboard-project-cell, .dashboard-actions-cell { grid-column: 1 / -1; }
+  .dashboard-table-row .dashboard-actions-cell { justify-content: flex-start; flex-wrap: wrap; }
+  .dashboard-table-row .time-cell { white-space: normal; }
+  .dashboard-table-row .time-cell::before { content: 'Updated '; }
+  .dashboard-controls { width: 100%; }
+  .dashboard-table-header { flex-wrap: wrap; }
+  .page-grid :is(.upload-shell, .split-page-shell, .summary-bento-grid, .results-summary-hero) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .upload-shell .upload-sidebar, .split-page-shell .split-side-column { position: static; }
+}
+
+@media screen and (max-width: 960px) {
+  .bottom-nav { padding-bottom: env(safe-area-inset-bottom); height: auto; min-height: 64px; }
+  .bottom-nav .nav-item { flex: 1 1 0; min-width: 0; min-height: 52px; padding-inline: 2px; }
+  .app-layout .content-surface { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .dashboard-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-kpi-grid .is-neutral { grid-column: 1 / -1; flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .page-grid :is(input, select, textarea) { font-size: 1rem; }
+  .topbar .topbar-actions > .status-pill:nth-of-type(2) { display: none; }
+}
+
+@media screen and (max-width: 680px) {
+  .dashboard-hero-row .hero-text-block { flex: none; }
+  .dashboard-hero-row { flex-direction: column; align-items: stretch; }
+  .dashboard-page .dashboard-lower-grid, .page-grid :is(.inspection-results-grid, .upload-assets-grid,
+    .inspection-audit-grid, .confidence-factor-grid, .photo-frame-context, .results-kpi-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-actions-cell .button, .export-actions .button, .inspection-cta-row .button {
+    flex: 1 1 7rem;
+  }
+  .topbar .brand-logo { max-width: 34vw; object-fit: contain; }
+  .topbar .status-pill { width: auto; min-height: 40px; }
+  .topbar .status-pill-text { display: inline; font-size: .72rem; }
+  .topbar .brand-tag { display: none; }
+  .modal-backdrop { padding: .6rem; }
+  .modal-footer .button { flex: 1 1 8rem; }
+}

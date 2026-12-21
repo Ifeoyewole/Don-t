@@ -3,7 +3,10 @@ import { useMemo, useState } from 'react'
 import { StatusBadge } from '../components/StatusBadge'
 import type { ProjectSummary } from '../types/domain'
 
+import type { RealtimeHealthState } from '../hooks/useRealtimeHealth'
+
 type Props = {
+  health: RealtimeHealthState
   projects: ProjectSummary[]
   showAllProjects: boolean
   onToggleProjects: () => void
@@ -54,6 +57,7 @@ const PipeEmptyGraphic = () => (
 )
 
 export const DashboardPage = ({
+  health,
   projects,
   showAllProjects,
   onToggleProjects,
@@ -81,13 +85,9 @@ export const DashboardPage = ({
   // KPI Calculations
   const totalProjects = projects.length
   const totalInspections = projects.reduce((sum, project) => sum + (project.completedInspections ?? 0), 0)
-  const totalJointsTarget = projects.reduce((sum, project) => sum + (project.totalJoints ?? 0), 0)
   const totalFailures = projects.reduce((sum, project) => sum + (project.failCount ?? 0), 0)
   const totalReview = projects.reduce((sum, project) => sum + (project.reviewCount ?? 0), 0)
-  const totalAccepted = Math.max(totalInspections - totalFailures - totalReview, 0)
-
-  const completionRate = totalJointsTarget > 0 ? Math.round((totalInspections / totalJointsTarget) * 100) : 0
-
+  const totalAccepted = projects.reduce((sum, project) => sum + (project.passCount ?? 0), 0)
   const acceptedPct = totalInspections > 0 ? Math.round((totalAccepted / totalInspections) * 100) : 0
   const reviewPct = totalInspections > 0 ? Math.round((totalReview / totalInspections) * 100) : 0
   const failPct = totalInspections > 0 ? Math.round((totalFailures / totalInspections) * 100) : 0
@@ -100,17 +100,17 @@ export const DashboardPage = ({
   const pageLead =
     viewMode === 'projects'
       ? 'Manage inspection projects, manhole runs, and measured pipe joints.'
-      : 'Real-time AI/CV joint measurement telemetry, defect classification, and pipeline health.'
+      : 'Start a field inspection or pick up a project saved on this device.'
 
   return (
     <div className="page-grid dashboard-page">
-      <InspectionReadiness />
+      <a href="#project-list" className="skip-projects">Skip to projects</a>
       {/* 6. Page Header with aligned Primary CTA */}
       <section className="dashboard-hero-row">
         <div className="hero-text-block">
           <div className="hero-badge-tag">
             <span className="hero-badge-dot" />
-            <span>Industrial Pipeline CV</span>
+            <span>JointInspect / Field workspace</span>
           </div>
           <h1>{pageTitle}</h1>
           <p className="hero-lead-text">{pageLead}</p>
@@ -134,7 +134,7 @@ export const DashboardPage = ({
           <div className="kpi-value-row">
             <strong className="kpi-number">{totalProjects}</strong>
           </div>
-          <span className="kpi-footer-text">Active datasets on device</span>
+          <span className="kpi-footer-text">Saved on this device</span>
         </article>
 
         {/* KPI 2: Inspected Joints */}
@@ -147,7 +147,7 @@ export const DashboardPage = ({
             <strong className="kpi-number">{totalInspections}</strong>
           </div>
           <span className="kpi-footer-text">
-            {totalJointsTarget > 0 ? `${completionRate}% of ${totalJointsTarget} target` : 'Ready for field capture'}
+            Results on this device
           </span>
         </article>
 
@@ -160,7 +160,7 @@ export const DashboardPage = ({
           <div className="kpi-value-row">
             <strong className="kpi-number text-accepted">{totalAccepted}</strong>
           </div>
-          <span className="kpi-footer-text text-accepted">ACCEPTED_MEASUREMENT</span>
+          <span className="kpi-footer-text text-accepted">Passed checks</span>
         </article>
 
         {/* KPI 4: Review Required (Amber) */}
@@ -172,7 +172,7 @@ export const DashboardPage = ({
           <div className="kpi-value-row">
             <strong className="kpi-number text-review">{totalReview}</strong>
           </div>
-          <span className="kpi-footer-text text-review">REVIEW_REQUIRED</span>
+          <span className="kpi-footer-text text-review">Needs a decision</span>
         </article>
 
         {/* KPI 5: Rejected (Red) */}
@@ -184,12 +184,12 @@ export const DashboardPage = ({
           <div className="kpi-value-row">
             <strong className="kpi-number text-rejected">{totalFailures}</strong>
           </div>
-          <span className="kpi-footer-text text-rejected">REJECTED_UNRELIABLE</span>
+          <span className="kpi-footer-text text-rejected">Flagged results</span>
         </article>
       </section>
 
       {/* Projects Table Card */}
-      <section className="dashboard-table-card">
+      <section className="dashboard-table-card" id="project-list" tabIndex={-1}>
         <div className="dashboard-table-header">
           <div>
             <h2>{viewMode === 'projects' ? 'All Projects' : 'Recent Projects'}</h2>
@@ -205,7 +205,7 @@ export const DashboardPage = ({
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Filter by name, site, ID..."
+                aria-label="Filter projects by name, site or ID" placeholder="Name, site or ID"
               />
             </label>
             {filteredProjects.length > 5 && (
@@ -217,7 +217,12 @@ export const DashboardPage = ({
         </div>
 
         {/* 7. Centered Empty State when 0 projects exist */}
-        {filteredProjects.length === 0 ? (
+        {filteredProjects.length === 0 && search.trim() ? (
+          <div className="dashboard-empty-state" role="status">
+            <h3>No matching projects</h3>
+            <button className="button button-secondary" type="button" onClick={() => setSearch('')}>Clear search</button>
+          </div>
+        ) : filteredProjects.length === 0 ? (
           <div className="dashboard-empty-state">
             <div className="empty-graphic-wrapper">
               <PipeEmptyGraphic />
@@ -238,7 +243,7 @@ export const DashboardPage = ({
                 <span>Location</span>
                 <span>Status</span>
                 <span>Joint Count</span>
-                <span>Last Inspected</span>
+                <span>Last updated</span>
                 <span className="actions-head">Actions</span>
               </div>
 
@@ -260,7 +265,7 @@ export const DashboardPage = ({
                   </div>
                   <div className="dashboard-count-cell">
                     <strong>{project.totalJoints ?? 0} joints</strong>
-                    <span>{project.completedInspections ?? 0} inspected</span>
+                    <span>{project.reviewCount} for review</span>
                   </div>
                   <span className="time-cell">{formatRelativeTime(project.updatedAt)}</span>
                   <div className="dashboard-actions-cell">
@@ -299,23 +304,23 @@ export const DashboardPage = ({
         )}
       </section>
 
-      {/* 8 & 9. Lower Grid: Visual Inspection Progress + System Readiness */}
+      {/* 8 & 9. Lower Grid: Visual Inspection outcomes + System Readiness */}
       <section className="dashboard-lower-grid">
         {/* 9. Visual Inspection Progress Card */}
         <article className="dashboard-trends-card">
           <div className="dashboard-panel-head">
             <div>
               <h2>Inspection Progress</h2>
-              <p className="panel-subtitle">Aggregate measurement completion and trust breakdown</p>
+              <p className="panel-subtitle">Distribution of recorded results across all projects</p>
             </div>
             <span className="progress-ratio-badge">
-              {totalInspections} / {Math.max(totalJointsTarget, totalInspections)} Joints
+              {totalInspections} results
             </span>
           </div>
 
           <div className="visual-progress-block">
             {/* Segmented Progress Bar */}
-            <div className="segmented-progress-track" title={`${completionRate}% overall inspected`}>
+            <div className="segmented-progress-track" title="Recorded outcomes">
               {totalInspections > 0 ? (
                 <>
                   <div
@@ -359,97 +364,23 @@ export const DashboardPage = ({
             </div>
           </div>
 
-          {/* Project-by-project breakdown */}
-          <div className="trend-bars">
-            {projects.length > 0 ? (
-              projects.slice(0, 4).map((project) => {
-                const total = Math.max(project.totalJoints ?? 0, 1)
-                const percent = Math.round(((project.completedInspections ?? 0) / total) * 100)
-                return (
-                  <div className="trend-row" key={project.id}>
-                    <div className="trend-info">
-                      <strong>{project.name}</strong>
-                      <span>{project.siteName || 'Site pending'}</span>
-                    </div>
-                    <div className="trend-meter">
-                      <div className="trend-fill" style={{ width: `${percent}%` }} />
-                    </div>
-                    <strong className="trend-percent">{percent}%</strong>
-                  </div>
-                )
-              })
-            ) : (
-              <div className="trend-empty-placeholder">
-                <span>Add inspection photos to track joint measurements across manholes.</span>
-              </div>
-            )}
-          </div>
         </article>
 
-        {/* 8. System Readiness Card (AI/CV Engine Telemetry) */}
-        <article className="dashboard-activity-card system-readiness-panel">
-          <div className="dashboard-panel-head">
-            <div>
-              <h2>System Readiness</h2>
-              <p className="panel-subtitle">AI/CV inspection pipeline & hardware telemetry</p>
-            </div>
-            <span className="status-live-pill">
-              <span className="pulse-dot" />
-              <span>LIVE</span>
-            </span>
-          </div>
-
-          <div className="readiness-spec-list">
-            <div className="readiness-row">
-              <div className="readiness-label-group">
-                <span className="readiness-name">AI Segmenter</span>
-                <span className="readiness-detail">joint-seg-v1 (Sewer-ML & YOLOv8)</span>
-              </div>
-              <span className="readiness-status is-ready">READY</span>
-            </div>
-
-            <div className="readiness-row">
-              <div className="readiness-label-group">
-                <span className="readiness-name">OpenCV Geometry</span>
-                <span className="readiness-detail">Sub-pixel radial gap detection</span>
-              </div>
-              <span className="readiness-status is-ready">READY</span>
-            </div>
-
-            <div className="readiness-row">
-              <div className="readiness-label-group">
-                <span className="readiness-name">Camera Calibration</span>
-                <span className="readiness-detail">1.000 mm/px nominal scale</span>
-              </div>
-              <span className="readiness-status is-active">ACTIVE</span>
-            </div>
-
-            <div className="readiness-row">
-              <div className="readiness-label-group">
-                <span className="readiness-name">Cloud Synchronization</span>
-                <span className="readiness-detail">Sub-pixel optical verification</span>
-              </div>
-              <span className="readiness-status is-ready">CONNECTED</span>
-            </div>
-
-            <div className="readiness-row">
-              <div className="readiness-label-group">
-                <span className="readiness-name">Inspection Model</span>
-                <span className="readiness-detail">Sub-pixel radial contour profiling</span>
-              </div>
-              <span className="readiness-badge-spec">joint-v1.0</span>
-            </div>
-
-            <div className="readiness-row">
-              <div className="readiness-label-group">
-                <span className="readiness-name">Last CV Check</span>
-                <span className="readiness-detail">Continuous stream heartbeat</span>
-              </div>
-              <span className="readiness-status is-recent">2 min ago</span>
-            </div>
-          </div>
+        <article className="dashboard-activity-card system-readiness-panel" aria-label="Inspection availability">
+          <h2>Inspection availability</h2>
+          <dl className="connection-facts">
+            <div><dt>Measurement API</dt><dd>{health.cloudConnected ? 'Reachable' : !health.online ? 'Offline' : health.isChecking ? 'Checking…' : 'Unavailable'}</dd></div>
+            <div><dt>Classifier</dt><dd>{health.cloudConnected && health.modelReady ? 'Loaded' : 'Unconfirmed'}</dd></div>
+            <div><dt>Last check</dt><dd>{health.lastChecked?.toLocaleTimeString() ?? 'Pending'}</dd></div>
+          </dl>
+          <p className="panel-subtitle">Confirm calibration for each photo. Local previews require review.</p>
         </article>
       </section>
+
+      <details className="field-briefing">
+        <summary>Model limitations and photo requirements</summary>
+        <InspectionReadiness />
+      </details>
 
       {/* Recent Updates timeline when projects exist */}
       {recentActivity.length > 0 && (

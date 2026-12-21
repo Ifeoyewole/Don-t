@@ -203,6 +203,7 @@ export interface Project {
 }
 
 export interface ProjectSummary extends Project {
+  passCount?: number
   manholeCount?: number
   inspectionCount?: number
   failCount: number
