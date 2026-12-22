@@ -107,10 +107,19 @@ def test_corrupt_manifests_fail_closed():
     assert rows[0]["Filename"] == "img.jpg"
 
 
-def test_insufficient_storage_fails_closed(tmp_path: Path):
-    # Demanding more space than physical disk capacity must fail closed
+def mock_free_space(monkeypatch, free: int):
+    # Control capacity only. Exercise the real reserve, file I/O and cleanup.
+    monkeypatch.setattr(
+        "cloud_train_v3.shutil.disk_usage",
+        lambda path: (BOOT_DISK_SIZE_BYTES, BOOT_DISK_SIZE_BYTES - free, free),
+    )
+
+
+def test_insufficient_storage_fails_closed(tmp_path: Path, monkeypatch):
+    mock_free_space(monkeypatch, FILESYSTEM_SAFETY_MARGIN_BYTES + 1024)
+    check_disk_space(tmp_path, required_bytes=1024)
     with pytest.raises(RuntimeError, match="Insufficient disk space"):
-        check_disk_space(tmp_path, required_bytes=1000 * 1024**3)
+        check_disk_space(tmp_path, required_bytes=1025)
 
     # Staging allowance must reconcile safely within 150 GiB boot disk
     assert MAX_TOTAL_BYTES < BOOT_DISK_SIZE_BYTES
@@ -136,7 +145,8 @@ def test_missing_and_empty_images_fail_closed(tmp_path: Path):
         download_verified(zero_blob, tmp_path / "zero.jpg", "a" * 64, remaining_bytes=1024**2)
 
 
-def test_hash_mismatch_fails_closed_and_unlinks(tmp_path: Path):
+def test_hash_mismatch_fails_closed_and_unlinks(tmp_path: Path, monkeypatch):
+    mock_free_space(monkeypatch, FILESYSTEM_SAFETY_MARGIN_BYTES + 1024**2)
     content = b"valid image content bytes"
     target = tmp_path / "corrupt.jpg"
     blob = MockBlob("corrupt.jpg", content, size=len(content))
@@ -146,7 +156,8 @@ def test_hash_mismatch_fails_closed_and_unlinks(tmp_path: Path):
     assert not target.exists(), "Corrupted file must be unlinked on checksum failure"
 
 
-def test_interrupted_staging_fails_closed_and_unlinks(tmp_path: Path):
+def test_interrupted_staging_fails_closed_and_unlinks(tmp_path: Path, monkeypatch):
+    mock_free_space(monkeypatch, FILESYSTEM_SAFETY_MARGIN_BYTES + 1024**2)
     # Blob metadata claims 100 bytes, but only 40 bytes are downloaded
     target = tmp_path / "partial.jpg"
     blob = MockBlob("partial.jpg", b"x" * 40, size=100)

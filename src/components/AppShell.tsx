@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { RealtimeHealthState } from '../hooks/useRealtimeHealth'
 
 export type NavKey =
@@ -9,6 +9,43 @@ export type NavKey =
   | 'models'
   | 'reports'
   | 'settings'
+
+function WorkspaceDialog({ children, onDismiss }: { children: ReactNode; onDismiss: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+
+  useLayoutEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    const opener = document.activeElement
+    dialog.showModal()
+    return () => {
+      dialog.close()
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus({ preventScroll: true })
+      }
+    }
+  }, [])
+
+  return (
+    <dialog
+      ref={ref}
+      className="modal-dialog"
+      aria-labelledby="workspace-dialog-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        onDismiss()
+      }}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return
+        const rect = event.currentTarget.getBoundingClientRect()
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) onDismiss()
+      }}
+    >
+      {children}
+    </dialog>
+  )
+}
 
 interface InspectorProfile {
   name: string
@@ -282,6 +319,8 @@ export const AppShell = ({
           <button
             type="button"
             className="user-profile user-profile-btn"
+            aria-haspopup="dialog"
+            aria-label="Edit inspector profile"
             onClick={() => {
               setEditName(profile.name)
               setEditRole(profile.role)
@@ -435,204 +474,196 @@ export const AppShell = ({
 
       {/* Inspector Profile Customization Modal */}
       {profileModalOpen && (
-        <div className="modal-backdrop" onClick={() => setProfileModalOpen(false)}>
-          <div className="modal-dialog" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-group">
-                <h3>Inspector Session Identity</h3>
-              </div>
-              <button className="modal-close-btn" type="button" aria-label="Close dialog" onClick={() => setProfileModalOpen(false)}>
-                ✕
-              </button>
+        <WorkspaceDialog onDismiss={() => setProfileModalOpen(false)}>
+          <div className="modal-header">
+            <div className="modal-title-group">
+              <h3 id="workspace-dialog-title">Inspector Session Identity</h3>
             </div>
-            <div className="modal-body">
-              <p className="modal-lead">Configure the inspector identity attached to quality assessments and reports.</p>
-              <div className="stitch-two-up" style={{ marginTop: '16px' }}>
-                <label className="field">
-                  <span>Inspector Name</span>
-                  <input
-                    type="text"
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    placeholder="Guest"
-                  />
-                </label>
-                <label className="field">
-                  <span>Role / Title</span>
-                  <input
-                    type="text"
-                    value={editRole}
-                    onChange={(e) => setEditRole(e.target.value)}
-                    placeholder="Field Inspector"
-                  />
-                </label>
-              </div>
-            </div>
-            <div className="modal-footer" style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <button className="button button-ghost" type="button" onClick={handleResetProfile}>
-                Reset to Guest
-              </button>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button className="button button-secondary" type="button" onClick={() => setProfileModalOpen(false)}>
-                  Cancel
-                </button>
-                <button className="button button-primary" type="button" onClick={handleSaveProfile}>
-                  Save Profile
-                </button>
-              </div>
+            <button className="modal-close-btn" type="button" aria-label="Close dialog" onClick={() => setProfileModalOpen(false)}>
+              ✕
+            </button>
+          </div>
+          <div className="modal-body">
+            <p className="modal-lead">Configure the inspector identity attached to quality assessments and reports.</p>
+            <div className="stitch-two-up" style={{ marginTop: '16px' }}>
+              <label className="field">
+                <span>Inspector Name</span>
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="Guest"
+                />
+              </label>
+              <label className="field">
+                <span>Role / Title</span>
+                <input
+                  type="text"
+                  value={editRole}
+                  onChange={(e) => setEditRole(e.target.value)}
+                  placeholder="Field Inspector"
+                />
+              </label>
             </div>
           </div>
-        </div>
+          <div className="modal-footer" style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <button className="button button-ghost" type="button" onClick={handleResetProfile}>
+              Reset to Guest
+            </button>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button className="button button-secondary" type="button" onClick={() => setProfileModalOpen(false)}>
+                Cancel
+              </button>
+              <button className="button button-primary" type="button" onClick={handleSaveProfile}>
+                Save Profile
+              </button>
+            </div>
+          </div>
+        </WorkspaceDialog>
       )}
 
       {/* Modals for Engine, Calibration, Models, Settings */}
       {activeModal === 'calibration' && (
-        <div className="modal-backdrop" onClick={() => setActiveModal(null)}>
-          <div className="modal-dialog" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-group">
-                <CalibrationIcon />
-                <h3>Engineering Calibration</h3>
-              </div>
-              <button className="modal-close-btn" type="button" aria-label="Close dialog" onClick={() => setActiveModal(null)}>
-                ✕
-              </button>
+        <WorkspaceDialog onDismiss={() => setActiveModal(null)}>
+          <div className="modal-header">
+            <div className="modal-title-group">
+              <CalibrationIcon />
+              <h3 id="workspace-dialog-title">Engineering Calibration</h3>
             </div>
-            <div className="modal-body">
-              <p className="modal-lead">
-                Calibration references are checked by the server before physical millimetres can be treated as authoritative.
-              </p>
-              <div className="spec-grid">
-                <div className="spec-card">
-                  <span className="spec-label">Circular Sampling</span>
-                  <strong>72 rays by default</strong>
-                  <span className="spec-note">Independent radial evidence across the visible joint</span>
-                </div>
-                <div className="spec-card">
-                  <span className="spec-label">Seam Sampling</span>
-                  <strong>40 scanlines by default</strong>
-                  <span className="spec-note">Horizontal or vertical seam geometry</span>
-                </div>
-                <div className="spec-card">
-                  <span className="spec-label">Physical Scale</span>
-                  <strong>Server-verified reference</strong>
-                  <span className="spec-note">Unverified references remain pixel-space evidence</span>
-                </div>
-                <div className="spec-card">
-                  <span className="spec-label">Authority Gate</span>
-                  <strong>Accepted measurements only</strong>
-                  <span className="spec-note">Review/rejected results do not expose authoritative mm</span>
-                </div>
+            <button className="modal-close-btn" type="button" aria-label="Close dialog" onClick={() => setActiveModal(null)}>
+              ✕
+            </button>
+          </div>
+          <div className="modal-body">
+            <p className="modal-lead">
+              Calibration references are checked by the server before physical millimetres can be treated as authoritative.
+            </p>
+            <div className="spec-grid">
+              <div className="spec-card">
+                <span className="spec-label">Circular Sampling</span>
+                <strong>72 rays by default</strong>
+                <span className="spec-note">Independent radial evidence across the visible joint</span>
               </div>
-              <div className="modal-callout">
-                <strong>Evidence-Gated Geometry</strong>
-                <p>Joint geometry is measured from independently resolved edge evidence; tolerance status does not determine measurement confidence.</p>
+              <div className="spec-card">
+                <span className="spec-label">Seam Sampling</span>
+                <strong>40 scanlines by default</strong>
+                <span className="spec-note">Horizontal or vertical seam geometry</span>
+              </div>
+              <div className="spec-card">
+                <span className="spec-label">Physical Scale</span>
+                <strong>Server-verified reference</strong>
+                <span className="spec-note">Unverified references remain pixel-space evidence</span>
+              </div>
+              <div className="spec-card">
+                <span className="spec-label">Authority Gate</span>
+                <strong>Accepted measurements only</strong>
+                <span className="spec-note">Review/rejected results do not expose authoritative mm</span>
               </div>
             </div>
-            <div className="modal-footer">
-              <button className="button button-primary" type="button" onClick={() => setActiveModal(null)}>
-                Done
-              </button>
+            <div className="modal-callout">
+              <strong>Evidence-Gated Geometry</strong>
+              <p>Joint geometry is measured from independently resolved edge evidence; tolerance status does not determine measurement confidence.</p>
             </div>
           </div>
-        </div>
+          <div className="modal-footer">
+            <button className="button button-primary" type="button" onClick={() => setActiveModal(null)}>
+              Done
+            </button>
+          </div>
+        </WorkspaceDialog>
       )}
 
       {activeModal === 'models' && (
-        <div className="modal-backdrop" onClick={() => setActiveModal(null)}>
-          <div className="modal-dialog" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-group">
-                <ModelsIcon />
-                <h3>AI Inspection Engine & Models</h3>
-              </div>
-              <button className="modal-close-btn" type="button" aria-label="Close dialog" onClick={() => setActiveModal(null)}>
-                ✕
-              </button>
+        <WorkspaceDialog onDismiss={() => setActiveModal(null)}>
+          <div className="modal-header">
+            <div className="modal-title-group">
+              <ModelsIcon />
+              <h3 id="workspace-dialog-title">AI Inspection Engine & Models</h3>
             </div>
-            <div className="modal-body">
-              <p className="modal-lead">
-                Evidence-gated geometry plus the currently loaded production classifier. Research candidates are not presented as live models.
-              </p>
-              <div className="spec-grid">
-                <div className="spec-card">
-                  <span className="spec-label">Geometry Engine</span>
-                  <strong>Evidence-Gated OpenCV</strong>
-                  <span className="spec-note">Circular and seam measurement with review tiers</span>
-                </div>
-                <div className="spec-card">
-                  <span className="spec-label">Cloud API classifier health</span>
-                  <strong>{isModelReady ? 'Connection reports classifier loaded' : 'Connection does not report a loaded classifier'}</strong>
-                  <span className="spec-note">This connection check is separate from Inspect View, specialist, SAM2 and Gemini availability in Unified results.</span>
-                </div>
-                <div className="spec-card">
-                  <span className="spec-label">Research Candidate</span>
-                  <strong>SewerML / fusion evaluation</strong>
-                  <span className="spec-note">Not promoted until locked-test evidence and approval are complete</span>
-                </div>
-                <div className="spec-card">
-                  <span className="spec-label">Processing Pipeline</span>
-                  <strong>{isCloudOnline ? 'Cloud CV available' : 'API unavailable'}</strong>
-                  <span className="spec-note">{isCloudOnline ? `API latency: ${health?.latencyMs ?? 0}ms` : 'Local preview is non-authoritative'}</span>
-                </div>
+            <button className="modal-close-btn" type="button" aria-label="Close dialog" onClick={() => setActiveModal(null)}>
+              ✕
+            </button>
+          </div>
+          <div className="modal-body">
+            <p className="modal-lead">
+              Evidence-gated geometry plus the currently loaded production classifier. Research candidates are not presented as live models.
+            </p>
+            <div className="spec-grid">
+              <div className="spec-card">
+                <span className="spec-label">Geometry Engine</span>
+                <strong>Evidence-Gated OpenCV</strong>
+                <span className="spec-note">Circular and seam measurement with review tiers</span>
               </div>
-              <div className="modal-callout">
-                <strong>Standard Inspection Defect Codes</strong>
-                <p>FS (Displaced joint), RO (Roots), AF/BE (Deposits), FO (Obstacle), RB (Fracture/Crack), IS (Intruding seal).</p>
+              <div className="spec-card">
+                <span className="spec-label">Cloud API classifier health</span>
+                <strong>{isModelReady ? 'Connection reports classifier loaded' : 'Connection does not report a loaded classifier'}</strong>
+                <span className="spec-note">This connection check is separate from Inspect View, specialist, SAM2 and Gemini availability in Unified results.</span>
+              </div>
+              <div className="spec-card">
+                <span className="spec-label">Research Candidate</span>
+                <strong>SewerML / fusion evaluation</strong>
+                <span className="spec-note">Not promoted until locked-test evidence and approval are complete</span>
+              </div>
+              <div className="spec-card">
+                <span className="spec-label">Processing Pipeline</span>
+                <strong>{isCloudOnline ? 'Cloud CV available' : 'API unavailable'}</strong>
+                <span className="spec-note">{isCloudOnline ? `API latency: ${health?.latencyMs ?? 0}ms` : 'Local preview is non-authoritative'}</span>
               </div>
             </div>
-            <div className="modal-footer">
-              <button className="button button-primary" type="button" onClick={() => setActiveModal(null)}>
-                Done
-              </button>
+            <div className="modal-callout">
+              <strong>Standard Inspection Defect Codes</strong>
+              <p>FS (Displaced joint), RO (Roots), AF/BE (Deposits), FO (Obstacle), RB (Fracture/Crack), IS (Intruding seal).</p>
             </div>
           </div>
-        </div>
+          <div className="modal-footer">
+            <button className="button button-primary" type="button" onClick={() => setActiveModal(null)}>
+              Done
+            </button>
+          </div>
+        </WorkspaceDialog>
       )}
 
       {activeModal === 'settings' && (
-        <div className="modal-backdrop" onClick={() => setActiveModal(null)}>
-          <div className="modal-dialog" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-group">
-                <SettingsIcon />
-                <h3>Inspection Quality & Cache Settings</h3>
-              </div>
-              <button className="modal-close-btn" type="button" aria-label="Close dialog" onClick={() => setActiveModal(null)}>
-                ✕
-              </button>
+        <WorkspaceDialog onDismiss={() => setActiveModal(null)}>
+          <div className="modal-header">
+            <div className="modal-title-group">
+              <SettingsIcon />
+              <h3 id="workspace-dialog-title">Inspection Quality & Cache Settings</h3>
             </div>
-            <div className="modal-body">
-              <div className="spec-grid">
-                <div className="spec-card">
-                  <span className="spec-label">Min Blur Threshold</span>
-                  <strong>100.0</strong>
-                  <span className="spec-note">Laplacian variance threshold</span>
-                </div>
-                <div className="spec-card">
-                  <span className="spec-label">Brightness Bounds</span>
-                  <strong>45 – 215</strong>
-                  <span className="spec-note">Standardized 8-bit dynamic range</span>
-                </div>
-                <div className="spec-card">
-                  <span className="spec-label">Max Glare Percentage</span>
-                  <strong>4.0%</strong>
-                  <span className="spec-note">Specular reflection rejection</span>
-                </div>
-                <div className="spec-card">
-                  <span className="spec-label">Local Storage</span>
-                  <strong>IndexedDB (Dexie)</strong>
-                  <span className="spec-note">Offline persistent storage active</span>
-                </div>
+            <button className="modal-close-btn" type="button" aria-label="Close dialog" onClick={() => setActiveModal(null)}>
+              ✕
+            </button>
+          </div>
+          <div className="modal-body">
+            <div className="spec-grid">
+              <div className="spec-card">
+                <span className="spec-label">Min Blur Threshold</span>
+                <strong>100.0</strong>
+                <span className="spec-note">Laplacian variance threshold</span>
               </div>
-            </div>
-            <div className="modal-footer">
-              <button className="button button-primary" type="button" onClick={() => setActiveModal(null)}>
-                Close
-              </button>
+              <div className="spec-card">
+                <span className="spec-label">Brightness Bounds</span>
+                <strong>45 – 215</strong>
+                <span className="spec-note">Standardized 8-bit dynamic range</span>
+              </div>
+              <div className="spec-card">
+                <span className="spec-label">Max Glare Percentage</span>
+                <strong>4.0%</strong>
+                <span className="spec-note">Specular reflection rejection</span>
+              </div>
+              <div className="spec-card">
+                <span className="spec-label">Local Storage</span>
+                <strong>IndexedDB (Dexie)</strong>
+                <span className="spec-note">Offline persistent storage active</span>
+              </div>
             </div>
           </div>
-        </div>
+          <div className="modal-footer">
+            <button className="button button-primary" type="button" onClick={() => setActiveModal(null)}>
+              Close
+            </button>
+          </div>
+        </WorkspaceDialog>
       )}
     </div>
   )

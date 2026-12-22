@@ -1,6 +1,7 @@
 /* Field workspace. Keep reports on their dedicated print stylesheet. */
 @media screen {
   .app-shell {
+    container: workspace / inline-size;
     --touch: 44px;
     --outline: #d6e0ec;
     --ink-muted: #536680;
@@ -128,6 +129,46 @@
   .topbar .status-pill { width: auto; min-height: 40px; }
   .topbar .status-pill-text { display: inline; font-size: .72rem; }
   .topbar .brand-tag { display: none; }
-  .modal-backdrop { padding: .6rem; }
   .modal-footer .button { flex: 1 1 8rem; }
+  .modal-footer > div { flex-wrap: wrap; min-width: 0; }
+  .modal-title-group, .modal-dialog .field { min-width: 0; overflow-wrap: anywhere; }
+  .modal-dialog :is(input, select) { min-width: 0; max-width: 100%; }
+}
+
+/* Root zoom can halve the space available without changing the media query. */
+@container workspace (max-width: 310px) {
+  .topbar {
+    position: static;
+    height: auto;
+    flex-wrap: wrap;
+    padding: .5rem;
+    gap: .375rem;
+  }
+  .topbar .brand-logo { max-width: 100%; }
+  .topbar-actions { width: 100%; min-width: 0; justify-content: space-between; }
+  .topbar .status-pill { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .app-layout .content-surface { padding: .625rem .5rem; }
+  .dashboard-hero-row { padding: .875rem; }
+  .dashboard-hero-row h1 { font-size: 1.35rem; }
+  .dashboard-kpi-grid, .dashboard-table .dashboard-table-row,
+  .page-grid :is(.stitch-two-up, .summary-kpi-grid, .results-kpi-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-page :is(.dashboard-table-header, .dashboard-table-footer, .dashboard-table-row,
+    .dashboard-trends-card, .dashboard-activity-card, .activity-row) { padding: .75rem; }
+  .dashboard-page :is(.button, .dashboard-controls, .dashboard-search, .activity-content,
+    .dashboard-panel-head > div, .hero-badge-tag) { min-width: 0; max-width: 100%; }
+  .dashboard-page :is(.activity-top-line, .dashboard-project-cell, .dashboard-panel-head) {
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+  .dashboard-page .kpi-footer-text { white-space: normal; }
+  .bottom-nav {
+    position: static;
+    transform: none;
+    margin: .5rem auto;
+    flex-wrap: wrap;
+    border-radius: 12px;
+  }
+  .bottom-nav .nav-item { flex: 1 1 4.5rem; white-space: normal; overflow-wrap: anywhere; }
 }

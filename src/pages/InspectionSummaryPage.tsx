@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Manhole, ProjectInspectionSummary } from '../types/domain'
 
 type Props = {
@@ -39,9 +40,20 @@ export const InspectionSummaryPage = ({
   onDeleteProject,
   onEditManhole,
   onResumeUpload,
-  onExport,
+  onExport: exportReport,
   onOpenFlagged,
 }: Props) => {
+  const [exportError, setExportError] = useState('')
+  const onExport: Props['onExport'] = async (format) => {
+    setExportError('')
+    try {
+      await exportReport(format)
+    } catch {
+      setExportError(navigator.onLine
+        ? 'Export failed. Reload the page and try again.'
+        : 'Export failed offline. Reconnect and retry, or try JSON for the recorded results.')
+    }
+  }
   const flagged = summary?.flaggedJoints ?? []
   const overallReport =
     (summary?.failCount ?? 0) > 0 ? 'FAIL' : (summary?.reviewCount ?? 0) > 0 ? 'REVIEW' : (summary?.totalJoints ?? 0) > 0 ? 'PASS' : 'NO RESULTS'
@@ -66,6 +78,7 @@ export const InspectionSummaryPage = ({
             {projectSiteName ? ` • ${projectSiteName}` : ''} • Last updated: {formatDateTime(lastUpdatedAt)}
           </p>
         </div>
+        {exportError && <p className="form-error" role="alert">{exportError}</p>}
         <div className="export-actions">
           <button className="button button-secondary" type="button" onClick={onEditProject}>
             Edit Project

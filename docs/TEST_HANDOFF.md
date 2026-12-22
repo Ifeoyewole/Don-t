@@ -1,6 +1,18 @@
 # JointInspect workspace test handoff
 
-**Status — pending verification on the developer workstation.** The previous machine restarted before the full run completed. Treat the new tests, responsive layout and build as unverified. Five focused Python checks passed on an earlier revision.
+**Retest pending.** The [original verification report](verification/field-workspace-129beea/README.md) covers 129beea. Keep that evidence intact and record new results under the new commit SHA.
+
+After setup, run sections 3–5. Check the following changes in particular.
+
+- Compare the initial JS chunk against 990.84 kB. PDF and ZIP libraries should be separate chunks. Keep the default size warning enabled. Check JSON, PDF and ZIP downloads online and after the service worker has cached the chunks. For an uncached offline export, expect a visible error if the download cannot complete.
+- The smoke script now checks focus return after Escape, Cancel, Save and Close, plus reflow at 390px with CSS zoom 2. Also repeat the original supplemental script in a disposable checkout because it writes to its own evidence directory. Confirm the three previous failures pass. Check real browser zoom separately.
+- Run the combined Python suite to ensure the commercial safety module collects. In the CPU environment rerun the staging tests on the same small disk. The reserve boundary, wrong digest and interrupted download must each reach their own assertion.
+- For a focused rerun after installing the dependencies, use the commands below.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_commercial_ml_safety.py -q
+.\.venv\Scripts\python.exe -m pytest scripts/sewer_ml_pipeline/tests/test_cloud_train_v3.py -k "insufficient_storage or hash_mismatch or interrupted_staging" -q
+```
 
 Use a development machine with Node 22.12 or later in the 22.x line, npm, Git and Python 3.11. The commands below use PowerShell at the repository root. No cloud credentials, production photos, deployment or paid inference are needed. Run each command separately and record failures before moving on. Do not use a production environment file.
 

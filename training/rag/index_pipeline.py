@@ -18,6 +18,7 @@ import hashlib
 import json
 import logging
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 import datetime
 import cv2
 import numpy as np
@@ -27,7 +28,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("index_pipeline")
 
 
-def extract_real_visual_features(image_bgr: np.ndarray, dim: int = 64) -> Tuple[np.ndarray, Dict[str, any]]:
+def extract_real_visual_features(image_bgr: np.ndarray, dim: int = 64) -> Tuple[np.ndarray, Dict[str, Any]]:
     """Extracts genuine 64-dimensional visual features from image pixels.
     
     Computes:
@@ -84,7 +85,7 @@ def extract_real_visual_features(image_bgr: np.ndarray, dim: int = 64) -> Tuple[
     return feat, encoder_meta
 
 
-def generate_synthetic_visual_embedding(exemplar: Dict[str, any], dim: int = 64) -> Tuple[np.ndarray, Dict[str, any]]:
+def generate_synthetic_visual_embedding(exemplar: Dict[str, Any], dim: int = 64) -> Tuple[np.ndarray, Dict[str, Any]]:
     """[TEST_ONLY] Generates a mock deterministic 64-dimensional visual embedding for unit testing."""
     seed_str = f"{exemplar.get('image_filename', 'mock')}_{exemplar.get('jointinspect_class', 'mock')}"
     seed = int(hashlib.md5(seed_str.encode("utf-8")).hexdigest()[:8], 16)
@@ -121,7 +122,7 @@ def generate_synthetic_visual_embedding(exemplar: Dict[str, any], dim: int = 64)
 class VisualSimilarityRetriever:
     """Lightweight vector similarity search engine for pipe joint inspection images."""
 
-    def __init__(self, index_matrix: np.ndarray, exemplar_ids: List[str], metadata: List[Dict[str, any]]):
+    def __init__(self, index_matrix: np.ndarray, exemplar_ids: List[str], metadata: List[Dict[str, Any]]):
         self.index_matrix = index_matrix  # Shape: (N, D), L2-normalized
         self.exemplar_ids = exemplar_ids
         self.metadata = metadata
@@ -132,7 +133,7 @@ class VisualSimilarityRetriever:
         top_k: int = 5,
         exclude_example_id: Optional[str] = None,
         exclude_inspection_group: Optional[str] = None,
-    ) -> List[Tuple[float, Dict[str, any]]]:
+    ) -> List[Tuple[float, Dict[str, Any]]]:
         """Performs cosine similarity search with anti-leakage filtering."""
         # Query normalization
         q = query_vector.copy().astype(np.float32)
@@ -164,7 +165,7 @@ class VisualSimilarityRetriever:
 class TextMetadataRetriever:
     """Structured text and metadata filter for engineering guidance and defect definitions."""
 
-    def __init__(self, exemplars: List[Dict[str, any]]):
+    def __init__(self, exemplars: List[Dict[str, Any]]):
         self.exemplars = exemplars
 
     def search(
@@ -173,7 +174,7 @@ class TextMetadataRetriever:
         visual_tag_query: Optional[str] = None,
         top_k: int = 5,
         exclude_example_id: Optional[str] = None,
-    ) -> List[Dict[str, any]]:
+    ) -> List[Dict[str, Any]]:
         """Searches by condition class and visual keyword tags."""
         matches = []
         query_terms = [t.lower().strip() for t in visual_tag_query.split()] if visual_tag_query else []

@@ -1,8 +1,6 @@
 import { formatGapForUnit } from '../lib/measurementUnits'
 import { inspectionNarrative } from '../lib/inspectionNarrative'
 import type { InspectionFeedback } from '../types/feedback'
-import JSZip from 'jszip'
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { db } from '../db'
 import type {
   InspectionBlob,
@@ -105,6 +103,7 @@ function createExportFileName(name: string, extension: string): string {
 }
 
 async function createPdfBlob(data: ExportProjectData): Promise<Blob> {
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib')
   const pdf = await PDFDocument.create()
   let page = pdf.addPage([595, 842])
   const font = await pdf.embedFont(StandardFonts.Helvetica)
@@ -261,6 +260,7 @@ export const exportService = {
 
   async exportEvidenceZip(projectId: string): Promise<Blob> {
     const data = await loadProjectExportData(projectId)
+    const { default: JSZip } = await import('jszip')
     const zip = new JSZip()
     const baseName = data.project.name || 'project'
 

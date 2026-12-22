@@ -55,6 +55,32 @@ try {
   await page.goto(origin)
   await expect(page.locator('.dashboard-table-row')).toContainText('Riverside North')
   await layout('saved projects')
+  await page.setViewportSize({ width: 390, height: 844 })
+  const opener = page.getByRole('button', { name: 'Edit inspector profile' })
+  const profile = page.getByRole('dialog', { name: 'Inspector Session Identity' })
+  for (const action of ['Escape', 'Cancel', 'Save Profile', 'Close dialog']) {
+    await opener.focus()
+    await page.keyboard.press('Enter')
+    await expect(profile).toBeVisible()
+    await profile.getByPlaceholder('Guest').focus()
+    if (action === 'Escape') await page.keyboard.press('Escape')
+    else await profile.getByRole('button', { name: action, exact: true }).click()
+    await expect(profile).toHaveCount(0)
+    await expect(opener).toBeFocused()
+  }
+  await page.evaluate(() => { document.documentElement.style.zoom = '2' })
+  try {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    expect(overflow, '390px dashboard at 200% CSS zoom').toBeLessThanOrEqual(1)
+    for (const control of [opener, api, page.locator('.cta-new-project')]) {
+      await expect(control).toBeVisible()
+      const box = await control.boundingBox()
+      expect(box.x).toBeGreaterThanOrEqual(-1)
+      expect(box.x + box.width).toBeLessThanOrEqual(391)
+    }
+  } finally {
+    await page.evaluate(() => { document.documentElement.style.zoom = '' })
+  }
   await page.getByLabel('Filter projects by name, site or ID').fill('missing-project')
   await expect(page.getByText('No matching projects')).toBeVisible()
   await page.getByRole('button', { name: 'Clear search' }).click()
