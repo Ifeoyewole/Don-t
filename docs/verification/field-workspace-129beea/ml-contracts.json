@@ -1,0 +1,15 @@
+{
+  "name": "ml-contracts",
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "backend/tests/test_commercial_training_preparation.py",
+    "scripts/sewer_ml_pipeline/tests",
+    "-q",
+    "-ra"
+  ],
+  "start_utc": "2026-12-22T17:02:59.268086+00:00",
+  "duration_seconds": 8.746,
+  "exit_code": 1
+}

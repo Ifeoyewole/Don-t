@@ -1,0 +1,2 @@
+COMMAND: node tools/verify-unified-node-runtime.mjs
+Native emitted ESM gateway: disabled=404, no-sign-in PREVIEW=200

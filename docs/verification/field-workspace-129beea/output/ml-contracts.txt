@@ -1,0 +1,38 @@
+COMMAND: .venv/bin/python -m pytest backend/tests/test_commercial_training_preparation.py scripts/sewer_ml_pipeline/tests -q -ra
+....................FF.................................................. [ 88%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+_________________ test_hash_mismatch_fails_closed_and_unlinks __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-2/test_hash_mismatch_fails_close0')
+
+    def test_hash_mismatch_fails_closed_and_unlinks(tmp_path: Path):
+        content = b"valid image content bytes"
+        target = tmp_path / "corrupt.jpg"
+        blob = MockBlob("corrupt.jpg", content, size=len(content))
+        wrong_hash = "0" * 64
+>       with pytest.raises(RuntimeError, match="Checksum mismatch"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Checksum mismatch'
+E         Actual message: 'Insufficient disk space in /tmp/pytest-of-agent/pytest-2/test_hash_mismatch_fails_close0: free=4.51 GiB, required=0.00 GiB with 15.00 GiB safety margin (usable: -10.49 GiB)'
+
+scripts/sewer_ml_pipeline/tests/test_cloud_train_v3.py:144: AssertionError
+______________ test_interrupted_staging_fails_closed_and_unlinks _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-2/test_interrupted_staging_fails0')
+
+    def test_interrupted_staging_fails_closed_and_unlinks(tmp_path: Path):
+        # Blob metadata claims 100 bytes, but only 40 bytes are downloaded
+        target = tmp_path / "partial.jpg"
+        blob = MockBlob("partial.jpg", b"x" * 40, size=100)
+        expected_hash = hashlib.sha256(b"x" * 40).hexdigest()
+>       with pytest.raises(RuntimeError, match="Interrupted staging"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Interrupted staging'
+E         Actual message: 'Insufficient disk space in /tmp/pytest-of-agent/pytest-2/test_interrupted_staging_fails0: free=4.51 GiB, required=0.00 GiB with 15.00 GiB safety margin (usable: -10.49 GiB)'
+
+scripts/sewer_ml_pipeline/tests/test_cloud_train_v3.py:154: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/sewer_ml_pipeline/tests/test_cloud_train_v3.py::test_hash_mismatch_fails_closed_and_unlinks
+FAILED scripts/sewer_ml_pipeline/tests/test_cloud_train_v3.py::test_interrupted_staging_fails_closed_and_unlinks
+2 failed, 79 passed in 7.06s

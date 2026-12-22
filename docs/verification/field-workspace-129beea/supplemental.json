@@ -1,0 +1,243 @@
+{
+  "mode": "SCRIPTED_MANUAL_EQUIVALENTS_SYNTHETIC_ONLY",
+  "records": [
+    {
+      "name": "long-project-form-320x568",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "long-project-form-390x844",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "long-project-form-844x390",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "long-project-form-1024x768",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "long-project-form-1440x900",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "save-project-unobscured",
+      "status": "PASS",
+      "detail": {
+        "onscreen": true,
+        "x": 195,
+        "y": 706.828125,
+        "reachable": true
+      }
+    },
+    {
+      "name": "save-manhole-landscape-unobscured",
+      "status": "PASS",
+      "detail": {
+        "onscreen": true,
+        "x": 698.125,
+        "y": 195.09375,
+        "reachable": true
+      }
+    },
+    {
+      "name": "long-project-upload-320x568",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "long-project-upload-390x844",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "long-project-upload-844x390",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "long-project-upload-1024x768",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "long-project-upload-1440x900",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "keyboard-save-and-reload",
+      "status": "PASS",
+      "detail": "Riverside North - Long field project name Long field project name Long field project name Long field project name Long field project name"
+    },
+    {
+      "name": "profile-save-unobscured",
+      "status": "PASS",
+      "detail": {
+        "onscreen": true,
+        "x": 203.453125,
+        "y": 597.203125,
+        "reachable": true
+      }
+    },
+    {
+      "name": "profile-escape-dismissal",
+      "status": "FAIL",
+      "detail": "Expected Escape to dismiss the modal for keyboard users; supplemental check, no source assertion changed."
+    },
+    {
+      "name": "profile-focus-return",
+      "status": "FAIL",
+      "detail": "Focus should return to the opening button after dismissing the dialog."
+    },
+    {
+      "name": "css-200-percent-zoom-reflow",
+      "status": "FAIL",
+      "detail": {
+        "overflow": 159,
+        "method": "CSS zoom; does not certify browser toolbar zoom or assistive hardware"
+      }
+    },
+    {
+      "name": "summary-mixed-counts",
+      "status": "PASS",
+      "detail": [
+        "FAIL",
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "name": "mixed-summary-320x568",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "mixed-summary-390x844",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "mixed-summary-844x390",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "mixed-summary-1024x768",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "mixed-summary-1440x900",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "export-counts-and-no-physical-promotion",
+      "status": "PASS",
+      "detail": {
+        "count": 3,
+        "statuses": [
+          "FAIL",
+          "PASS",
+          "REVIEW"
+        ],
+        "gapValues": [
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "pdf-counts-match-summary",
+      "status": "PASS",
+      "detail": {
+        "pages": 1,
+        "matched": "PASS: 1  REVIEW: 1  FAIL: 1\n"
+      }
+    },
+    {
+      "name": "uncalibrated-result-unavailable",
+      "status": "PASS",
+      "detail": "Synthetic candidate4mm and12.3px remain review-only with physical mm unavailable."
+    },
+    {
+      "name": "uncalibrated-results-320x568",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "uncalibrated-results-390x844",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "uncalibrated-results-844x390",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "uncalibrated-results-1024x768",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "uncalibrated-results-1440x900",
+      "status": "PASS",
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "browser-exceptions",
+      "status": "PASS",
+      "detail": []
+    }
+  ]
+}

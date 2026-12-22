@@ -1,0 +1,7 @@
+COMMAND: node tools/check-workspace.mjs
+Checked dashboard
+Checked project form
+Checked manhole setup
+Checked photo upload
+Checked saved projects
+Workspace checks passed

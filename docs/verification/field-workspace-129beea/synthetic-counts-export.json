@@ -1,0 +1,40 @@
+{
+  "disclaimer": "Guidance only – not a formal adoption assessment.",
+  "results": [
+    {
+      "projectName": "Riverside North - Long field project name Long field project name Long field project name Long field project name Long field project name",
+      "manholeId": "MH-001",
+      "dateTime": "2026-12-22T17:06:39.601Z",
+      "pipeType": "225 mm (clay) - 2m",
+      "pipeDiameterMm": 225,
+      "numberOfJointsCaptured": 3,
+      "gapValueMm": null,
+      "gapStatus": "FAIL",
+      "userNotes": "SYNTHETIC COUNTS FIXTURE - no actual inspection, calibration or model inference."
+    },
+    {
+      "projectName": "Riverside North - Long field project name Long field project name Long field project name Long field project name Long field project name",
+      "manholeId": "MH-001",
+      "dateTime": "2026-12-22T17:06:39.601Z",
+      "pipeType": "225 mm (clay) - 2m",
+      "pipeDiameterMm": 225,
+      "numberOfJointsCaptured": 3,
+      "gapValueMm": null,
+      "gapStatus": "PASS",
+      "userNotes": "SYNTHETIC COUNTS FIXTURE - no actual inspection, calibration or model inference."
+    },
+    {
+      "projectName": "Riverside North - Long field project name Long field project name Long field project name Long field project name Long field project name",
+      "manholeId": "MH-001",
+      "dateTime": "2026-12-22T17:06:39.601Z",
+      "pipeType": "225 mm (clay) - 2m",
+      "pipeDiameterMm": 225,
+      "numberOfJointsCaptured": 3,
+      "gapValueMm": null,
+      "gapStatus": "REVIEW",
+      "userNotes": "SYNTHETIC COUNTS FIXTURE - no actual inspection, calibration or model inference."
+    }
+  ],
+  "optionalFeedback": [],
+  "feedbackInterpretations": []
+}

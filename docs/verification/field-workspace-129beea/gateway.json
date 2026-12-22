@@ -1,0 +1,10 @@
+{
+  "name": "gateway",
+  "command": [
+    "node",
+    "tools/verify-unified-node-runtime.mjs"
+  ],
+  "start_utc": "2026-12-22T16:59:24.715557+00:00",
+  "duration_seconds": 2.313,
+  "exit_code": 0
+}

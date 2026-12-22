@@ -1,0 +1,10 @@
+COMMAND: npx vitest run --maxWorkers=1
+
+ RUN  v4.1.11 /workspace/JointInspect
+
+
+ Test Files  14 passed (14)
+      Tests  59 passed (59)
+   Start at  16:58:47
+   Duration  4.15s (transform 438ms, setup 0ms, import 786ms, tests 300ms, environment 2ms)
+

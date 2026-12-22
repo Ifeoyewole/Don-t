@@ -1,0 +1,10 @@
+{
+  "name": "supplemental-ui",
+  "command": [
+    "node",
+    "scratch/field-workspace-run/supplemental.mjs"
+  ],
+  "start_utc": "2026-12-22T17:06:34.457044+00:00",
+  "duration_seconds": 7.667,
+  "exit_code": 1
+}

@@ -1,0 +1,24 @@
+COMMAND: .venv/bin/python -m pytest backend/tests tests -q -ra
+
+==================================== ERRORS ====================================
+_____________ ERROR collecting tests/test_commercial_ml_safety.py ______________
+tests/test_commercial_ml_safety.py:34: in <module>
+    from training.rag.index_pipeline import generate_synthetic_visual_embedding, extract_real_visual_features
+training/rag/index_pipeline.py:30: in <module>
+    def extract_real_visual_features(image_bgr: np.ndarray, dim: int = 64) -> Tuple[np.ndarray, Dict[str, any]]:
+                                                                              ^^^^^
+E   NameError: name 'Tuple' is not defined
+=============================== warnings summary ===============================
+.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /workspace/JointInspect/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+  /workspace/JointInspect/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_commercial_ml_safety.py - NameError: name 'Tuple' is not def...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+2 warnings, 1 error in 4.46s
